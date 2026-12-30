@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SCHOOL FESTIVAL GAME - 행운의 슬롯</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: linear-gradient(135deg, #1a103c 0%, #2d1b69 50%, #110b29 100%);
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .container {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border: 2px solid rgba(255, 215, 0, 0.35);
+    border-radius: 28px;
+    padding: 26px 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    position: relative;
+  }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #ffd700, #ffaa00);
+    color: #1a103c;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+  }
+  .status-dot {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+  .status-dot.offline {
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #d8d0f5;
+    margin-bottom: 16px;
+  }
+  .nickname-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 999px;
+    padding: 8px 18px;
+    margin-bottom: 18px;
+  }
+  .nick-label {
+    font-size: 12px;
+    color: #ffd700;
+    font-weight: 700;
+  }
+  .nick-text {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .slot-machine {
+    background: #140c30;
+    border: 4px solid #ffd700;
+    border-radius: 22px;
+    padding: 18px 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+    box-shadow: inset 0 6px 18px rgba(0,0,0,0.7), 0 0 25px rgba(255, 215, 0, 0.2);
+  }
+  .reel {
+    background: #ffffff;
+    border-radius: 16px;
+    height: 102px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    box-shadow: inset 0 -6px 10px rgba(0,0,0,0.15);
+    transition: transform 0.15s ease;
+  }
+  .reel.spinning {
+    animation: bounce 0.14s infinite alternate;
+  }
+  @keyframes bounce {
+    from { transform: translateY(-4px) scale(0.97); }
+    to { transform: translateY(4px) scale(1.03); }
+  }
+  .spin-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #ff5e62 0%, #ff2a55 100%);
+    color: white;
+    border: none;
+    border-radius: 18px;
+    padding: 18px;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #b81436, 0 12px 24px rgba(255, 42, 85, 0.45);
+    transition: all 0.1s ease;
+    margin-bottom: 16px;
+  }
+  .spin-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 3px 0 #b81436, 0 6px 12px rgba(255, 42, 85, 0.4);
+  }
+  .spin-btn:disabled {
+    background: #554c75;
+    box-shadow: 0 6px 0 #383152;
+    cursor: not-allowed;
+    opacity: 0.8;
+  }
+  .result-box {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffe875;
+    margin-bottom: 18px;
+  }
+  .result-box.win1 {
+    background: linear-gradient(90deg, rgba(255,215,0,0.28), rgba(255,140,0,0.28));
+    border: 1px solid #ffd700;
+    color: #fff3a1;
+    font-size: 18px;
+    animation: pop 0.4s ease;
+  }
+  .result-box.win2 {
+    background: rgba(56, 189, 248, 0.22);
+    border: 1px solid #38bdf8;
+    color: #bae6fd;
+    animation: pop 0.35s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.92); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 10px 6px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: #bdb3e6;
+    margin-bottom: 4px;
+  }
+  .stat-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .rules {
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: left;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #e2dcf8;
+    margin-bottom: 12px;
+  }
+  .rules-title {
+    font-weight: 800;
+    color: #ffd700;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  .footer-note {
+    font-size: 11.5px;
+    color: #9e93c7;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="connDot" class="status-dot" title="실시간 서버 연결됨"></div>
+  <div class="badge">SCHOOL FESTIVAL GAME</div>
+  <h1>🎉 행운의 슬롯 🎉</h1>
+  <p class="subtitle">버튼을 눌러 그림 3개를 맞혀 보세요!</p>
+
+  <div class="nickname-badge">
+    <span class="nick-label">👤 임시 닉네임</span>
+    <span class="nick-text" id="nickDisplay">행운의 토끼#10</span>
+  </div>
+
+  <div class="slot-machine">
+    <div class="reel" id="reel0">🍀</div>
+    <div class="reel" id="reel1">⭐</div>
+    <div class="reel" id="reel2">🎈</div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="spin()">🎰 돌리기!</button>
+
+  <div class="result-box" id="resultBox">준비됐나요? 버튼을 눌러 보세요!</div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">참여</div>
+      <div class="stat-val" id="totalCount">0회</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">3개 일치</div>
+      <div class="stat-val" id="win3Count">0회</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">2개 일치</div>
+      <div class="stat-val" id="win2Count">0회</div>
+    </div>
+  </div>
+
+  <div class="rules">
+    <div class="rules-title">게임 방법</div>
+    <div>🎊 같은 그림 3개 = 1등</div>
+    <div>✨ 같은 그림 2개 = 참가상</div>
+    <div>🙂 모두 다르면 다음 기회에!</div>
+  </div>
+
+  <div class="footer-note">무료 참여 게임 · 현금이나 참가비를 걸지 않고 운영하세요.</div>
+</div>
+
+<script>
+  const DB_URL = "https://slot-82668-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const SYMBOLS = ["🍀", "⭐", "🎈", "🎁", "💎", "🍎", "👑"];
+  const ADJ = ["행운의", "신나는", "즐거운", "빛나는", "멋진", "귀여운", "용감한", "달콤한", "반짝이는", "활기찬"];
+  const NOUN = ["호랑이", "토끼", "여우", "판다", "고양이", "강아지", "펭귄", "다람쥐", "코알라", "부엉이"];
+
+  let prob3 = 10;
+  let prob2 = 30;
+  let stats = { total: 0, win3: 0, win2: 0 };
+  let isSpinning = false;
+  let currentNick = "";
+
+  const reels = [
+    document.getElementById("reel0"),
+    document.getElementById("reel1"),
+    document.getElementById("reel2")
+  ];
+  const spinBtn = document.getElementById("spinBtn");
+  const resultBox = document.getElementById("resultBox");
+  const connDot = document.getElementById("connDot");
+  const nickDisplay = document.getElementById("nickDisplay");
+
+  function generateAutoNick() {
+    const a = ADJ[Math.floor(Math.random() * ADJ.length)];
+    const n = NOUN[Math.floor(Math.random() * NOUN.length)];
+    const num = Math.floor(10 + Math.random() * 90);
+    currentNick = `${a} ${n}#${num}`;
+    nickDisplay.textContent = currentNick;
+  }
+
+  generateAutoNick();
+
+  function renderStats() {
+    document.getElementById("totalCount").textContent = (stats.total || 0) + "회";
+    document.getElementById("win3Count").textContent = (stats.win3 || 0) + "회";
+    document.getElementById("win2Count").textContent = (stats.win2 || 0) + "회";
+  }
+
+  async function syncFromServer() {
+    try {
+      const res = await fetch(`${DB_URL}/slotData.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error("Network error");
+      const data = await res.json();
+      connDot.classList.remove("offline");
+      if (data) {
+        if (typeof data.prob3 === "number") prob3 = data.prob3;
+        if (typeof data.prob2 === "number") prob2 = data.prob2;
+        if (data.stats) {
+          stats = {
+            total: data.stats.total || 0,
+            win3: data.stats.win3 || 0,
+            win2: data.stats.win2 || 0
+          };
+          renderStats();
+        }
+      } else {
+        await fetch(`${DB_URL}/slotData.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prob3: 10, prob2: 30, stats: { total: 0, win3: 0, win2: 0 } })
+        });
+      }
+    } catch (e) {
+      connDot.classList.add("offline");
+    }
+  }
+
+  async function recordPlayToServer(nickname, outcome, symbols) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    const timeStr = `${hh}:${mm}:${ss}`;
+
+    try {
+      await fetch(`${DB_URL}/slotData/stats.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(stats)
+      });
+
+      await fetch(`${DB_URL}/slotData/logs.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nickname: nickname,
+          outcome: outcome,
+          symbols: symbols.join(" "),
+          time: timeStr,
+          ts: Date.now()
+        })
+      });
+    } catch (e) {}
+  }
+
+  function pickSymbolsByOutcome(outcome) {
+    const shuffled = [...SYMBOLS].sort(() => Math.random() - 0.5);
+    if (outcome === "win3") {
+      return [shuffled[0], shuffled[0], shuffled[0]];
+    } else if (outcome === "win2") {
+      const pair = [shuffled[0], shuffled[0], shuffled[1]];
+      return pair.sort(() => Math.random() - 0.5);
+    } else {
+      return [shuffled[0], shuffled[1], shuffled[2]];
+    }
+  }
+
+  async function spin() {
+    if (isSpinning) return;
+    isSpinning = true;
+    spinBtn.disabled = true;
+
+    generateAutoNick();
+    const playedNick = currentNick;
+
+    resultBox.className = "result-box";
+    resultBox.textContent = `${playedNick}님, 두근두근 돌아가는 중!`;
+
+    await syncFromServer();
+
+    reels.forEach(r => r.classList.add("spinning"));
+
+    const interval = setInterval(() => {
+      reels.forEach(r => {
+        r.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+      });
+    }, 80);
+
+    const rand = Math.random() * 100;
+    let outcome = "lose";
+    if (rand < prob3) {
+      outcome = "win3";
+    } else if (rand < prob3 + prob2) {
+      outcome = "win2";
+    }
+    const finalSymbols = pickSymbolsByOutcome(outcome);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      reels[0].classList.remove("spinning");
+      reels[0].textContent = finalSymbols[0];
+    }, 900);
+
+    setTimeout(() => {
+      reels[1].classList.remove("spinning");
+      reels[1].textContent = finalSymbols[1];
+    }, 1300);
+
+    setTimeout(async () => {
+      reels[2].classList.remove("spinning");
+      reels[2].textContent = finalSymbols[2];
+
+      stats.total += 1;
+      if (outcome === "win3") {
+        stats.win3 += 1;
+        resultBox.className = "result-box win1";
+        resultBox.textContent = `🎊 ${playedNick}님 축하합니다! 3개 일치 1등! 🎊`;
+      } else if (outcome === "win2") {
+        stats.win2 += 1;
+        resultBox.className = "result-box win2";
+        resultBox.textContent = `✨ ${playedNick}님 나이스! 2개 일치 참가상! ✨`;
+      } else {
+        resultBox.className = "result-box";
+        resultBox.textContent = `🙂 ${playedNick}님 아쉽네요! 다음 기회에!`;
+      }
+
+      renderStats();
+      await recordPlayToServer(playedNick, outcome, finalSymbols);
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+    }, 1700);
+  }
+
+  syncFromServer();
+  setInterval(syncFromServer, 2000);
+</script>
+</body>
+</html>
